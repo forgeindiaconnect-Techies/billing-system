@@ -10,6 +10,8 @@ const [products, setProducts] = useState([]);
 const [invoices, setInvoices] = useState([]);
 
 const [customerId, setCustomerId] = useState("");
+const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
+const [downloadingId, setDownloadingId] = useState(null);
 
 const [items, setItems] = useState([
 {
@@ -43,6 +45,32 @@ const loadInvoices = () => {
       setInvoices(res.data);
     })
     .catch((err) => console.log(err));
+};
+
+const handleDownloadPdf = async (id) => {
+  if (!id) return;
+  setDownloadingId(id);
+  try {
+    const res = await axios.get(`${API_URL}/api/invoices/${id}/pdf`, {
+      responseType: "blob",
+    });
+
+    const file = new Blob([res.data], { type: "application/pdf" });
+    const fileURL = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = fileURL;
+    link.setAttribute("download", `invoice-${id}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(fileURL);
+  } catch (err) {
+    console.error("Error downloading PDF:", err);
+    alert("Failed to download invoice PDF. Make sure backend is running.");
+  } finally {
+    setDownloadingId(null);
+  }
 };
 
 const handleItemChange = (index, field, value) => {
@@ -376,43 +404,95 @@ return (
     {/* HISTORY */}
     <div className="invoice-card">
 
-  <h2>Invoice History</h2>
+      <div className="history-toolbar">
+        <h2>Invoice History</h2>
+        <button
+          type="button"
+          className="download-selected-btn"
+          disabled={!selectedInvoiceId || downloadingId === selectedInvoiceId}
+          onClick={() => handleDownloadPdf(selectedInvoiceId)}
+        >
+          {downloadingId === selectedInvoiceId
+            ? "⏳ Downloading..."
+            : selectedInvoiceId
+            ? `📥 Download PDF (Invoice #${selectedInvoiceId})`
+            : "📥 Select Invoice to Download PDF"}
+        </button>
+      </div>
 
-  <div className="invoice-table-wrapper"> 
+      <div className="invoice-table-wrapper"> 
 
-    <table className="invoice-history">
+        <table className="invoice-history">
 
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Customer</th>
-          <th>Subtotal</th>
-          <th>GST</th>
-          <th>Total</th>
-          <th>Date</th>
-        </tr>
-      </thead>
+          <thead>
+            <tr>
+              <th style={{ width: "40px", textAlign: "center" }}>Select</th>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Subtotal</th>
+              <th>GST</th>
+              <th>Total</th>
+              <th>Date</th>
+              <th style={{ textAlign: "center" }}>Action</th>
+            </tr>
+          </thead>
 
-      <tbody>
-        {invoices.map((invoice) => (
-          <tr key={invoice.id}>
-            <td>{invoice.id}</td>
-            <td>{invoice.customer?.customerName}</td>
-            <td>₹{invoice.subTotal}</td>
-            <td>₹{invoice.gstAmount}</td>
-            <td>₹{invoice.totalAmount}</td>
-            <td>
-              {new Date(invoice.invoiceDate).toLocaleString()}
-            </td>
-          </tr>
-        ))}
-      </tbody>
+          <tbody>
+            {invoices.length === 0 ? (
+              <tr>
+                <td colSpan="8" style={{ textAlign: "center", padding: "16px" }}>
+                  No invoices found
+                </td>
+              </tr>
+            ) : (
+              invoices.map((invoice) => (
+                <tr
+                  key={invoice.id}
+                  className={selectedInvoiceId === invoice.id ? "selected-invoice-row" : ""}
+                  onClick={() => setSelectedInvoiceId(invoice.id)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <td style={{ textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="radio"
+                      name="selectedInvoice"
+                      checked={selectedInvoiceId === invoice.id}
+                      onChange={() => setSelectedInvoiceId(invoice.id)}
+                    />
+                  </td>
+                  <td><strong>#{invoice.id}</strong></td>
+                  <td>{invoice.customer?.customerName || "N/A"}</td>
+                  <td>₹{invoice.subTotal}</td>
+                  <td>₹{invoice.gstAmount}</td>
+                  <td><strong>₹{invoice.totalAmount}</strong></td>
+                  <td>
+                    {new Date(invoice.invoiceDate).toLocaleString()}
+                  </td>
+                  <td style={{ textAlign: "center" }}>
+                    <button
+                      type="button"
+                      className="pdf-download-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedInvoiceId(invoice.id);
+                        handleDownloadPdf(invoice.id);
+                      }}
+                      disabled={downloadingId === invoice.id}
+                      title="Download PDF"
+                    >
+                      {downloadingId === invoice.id ? "⏳" : "📄 PDF"}
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
 
-    </table>
+        </table>
 
-  </div>
+      </div>
 
-</div>
+    </div>
 
   </div>
 );

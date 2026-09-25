@@ -50,7 +50,7 @@ function Login() {
   } catch (err) {
     setError(
       err.response?.data?.message ||
-      "Invalid Username or Password"
+      (!err.response ? "Cannot connect to backend server. Please make sure backend is running on http://localhost:8080." : "Invalid Username or Password")
     );
   }
 };

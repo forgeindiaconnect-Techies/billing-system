@@ -325,3 +325,81 @@
 .product-table {
   width: 100%;
 }
+
+/* ================= INVOICE HISTORY PDF & SELECTION ================= */
+
+.history-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.history-toolbar h2 {
+  margin: 0;
+}
+
+.download-selected-btn {
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.download-selected-btn:hover:not(:disabled) {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+.download-selected-btn:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.8;
+  box-shadow: none;
+}
+
+.pdf-download-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.pdf-download-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.pdf-download-btn:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.selected-invoice-row {
+  background-color: #dbeafe !important;
+}
+
+.invoice-history tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.invoice-history tbody tr:hover {
+  background-color: #f1f5f9;
+}
